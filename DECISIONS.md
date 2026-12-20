@@ -105,6 +105,11 @@ sarebbero le prime domande da fare:
   preferito npm diretto per restare aderente al vincolo "nessun servizio esterno", ma un
   compose locale sarebbe comunque comodo).
 - **CI** (lint + typecheck + test) su ogni push.
+- **Un motore di parsing a configurazione dichiarativa** (un parser generico guidato da un
+  mapping colonna→campo per fornitore, invece di un file `.ts` scritto a mano per ciascuno):
+  lo descrivo come direzione in `SCALABILITA.md`, ma non lo costruisco ora. Con due soli
+  fornitori sarebbe un'astrazione prematura, costruita per un problema che non c'è ancora;
+  ha senso solo quando il numero di fornitori rende ripetitivo il lavoro che generalizzerebbe.
 
 ## Come ho usato l'AI
 
