@@ -1,0 +1,18 @@
+node_modules/
+dist/
+build/
+*.log
+
+# database locale, rigenerato a ogni avvio da articoli.json / da zero
+backend/dati/
+*.db
+*.db-shm
+*.db-wal
+
+.env
+.env.local
+
+.DS_Store
+
+# zip originale della challenge: i suoi contenuti sono già in mock-gestionale/ e listini/
+challenge-tecnica.zip

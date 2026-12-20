@@ -1,0 +1,197 @@
+openapi: 3.1.0
+info:
+  title: Gestionale - API articoli
+  version: "1.0"
+  description: |
+    Anagrafica articoli del gestionale aziendale.
+
+    Limite: massimo 5 chiamate al secondo. Oltre si riceve 429 con l'intestazione
+    Retry-After (secondi da aspettare).
+
+    Come ogni servizio esterno, il gestionale può non rispondere o dare errore.
+
+    Prezzi in centesimi di euro, IVA esclusa, per unità di misura (um).
+servers:
+  - url: http://localhost:4000
+
+paths:
+  /articoli:
+    get:
+      summary: Elenco articoli, 5 per pagina
+      parameters:
+        - name: pagina
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        "200":
+          description: Una pagina di articoli
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [articoli, pagina, totale_pagine]
+                properties:
+                  articoli: { type: array, items: { $ref: "#/components/schemas/Articolo" } }
+                  pagina: { type: integer }
+                  totale_pagine: { type: integer }
+              example:
+                articoli:
+                  - sku: TS-0630
+                    ean: "8005550110744"
+                    descrizione: Tasselli nylon 6x30 conf. 100
+                    prezzo_cent: 320
+                    aliquota_iva: 22
+                    um: CF
+                    categoria: Fissaggi
+                    fornitore: A
+                    giacenza: 45
+                    attivo: true
+                pagina: 1
+                totale_pagine: 3
+        "429": { $ref: "#/components/responses/TroppeChiamate" }
+        default: { $ref: "#/components/responses/Errore" }
+    post:
+      summary: Crea un articolo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NuovoArticolo" }
+            example:
+              sku: VT-0660
+              descrizione: Viti TPS 6x60 zincate conf. 100
+              prezzo_cent: 620
+              aliquota_iva: 22
+              um: CF
+              fornitore: A
+      responses:
+        "201":
+          description: Articolo creato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Articolo" }
+        "400": { $ref: "#/components/responses/NonValido" }
+        "409":
+          description: Esiste già un articolo con questo sku
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Errore" }
+              example: { errore: sku già esistente }
+        "429": { $ref: "#/components/responses/TroppeChiamate" }
+        default: { $ref: "#/components/responses/Errore" }
+
+  /articoli/{sku}:
+    parameters:
+      - name: sku
+        in: path
+        required: true
+        schema: { type: string }
+        example: TS-0630
+    get:
+      summary: Un articolo
+      responses:
+        "200":
+          description: L'articolo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Articolo" }
+        "404": { $ref: "#/components/responses/NonTrovato" }
+        "429": { $ref: "#/components/responses/TroppeChiamate" }
+        default: { $ref: "#/components/responses/Errore" }
+    patch:
+      summary: Modifica un articolo
+      description: Si mandano solo i campi da cambiare. sku e fornitore non sono modificabili.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Modifica" }
+            example: { prezzo_cent: 335 }
+      responses:
+        "200":
+          description: Articolo aggiornato
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Articolo" }
+        "400": { $ref: "#/components/responses/NonValido" }
+        "404": { $ref: "#/components/responses/NonTrovato" }
+        "429": { $ref: "#/components/responses/TroppeChiamate" }
+        default: { $ref: "#/components/responses/Errore" }
+
+components:
+  schemas:
+    Articolo:
+      type: object
+      required: [sku, ean, descrizione, prezzo_cent, aliquota_iva, um, categoria, fornitore, giacenza, attivo]
+      properties:
+        sku: { type: string, description: Codice articolo, uguale al codice del fornitore }
+        ean: { type: [string, "null"], pattern: "^\\d{13}$" }
+        descrizione: { type: string }
+        prezzo_cent: { type: integer, minimum: 1, description: "Centesimi, IVA esclusa" }
+        aliquota_iva: { type: [integer, "null"], enum: [0, 4, 5, 10, 22, null] }
+        um: { type: [string, "null"], description: "Unità di misura, es. PZ, CF, MT" }
+        categoria: { type: [string, "null"] }
+        fornitore: { type: string, description: "Codice fornitore: A, B, ..." }
+        giacenza: { type: integer, minimum: 0 }
+        attivo: { type: boolean }
+    NuovoArticolo:
+      type: object
+      required: [sku, descrizione, prezzo_cent, fornitore]
+      description: I campi non indicati valgono null, giacenza 0, attivo true.
+      properties:
+        sku: { type: string }
+        ean: { $ref: "#/components/schemas/Articolo/properties/ean" }
+        descrizione: { type: string }
+        prezzo_cent: { $ref: "#/components/schemas/Articolo/properties/prezzo_cent" }
+        aliquota_iva: { $ref: "#/components/schemas/Articolo/properties/aliquota_iva" }
+        um: { type: [string, "null"] }
+        categoria: { type: [string, "null"] }
+        fornitore: { type: string }
+        giacenza: { $ref: "#/components/schemas/Articolo/properties/giacenza" }
+        attivo: { type: boolean }
+    Modifica:
+      type: object
+      additionalProperties: false
+      properties:
+        ean: { $ref: "#/components/schemas/Articolo/properties/ean" }
+        descrizione: { type: string }
+        prezzo_cent: { $ref: "#/components/schemas/Articolo/properties/prezzo_cent" }
+        aliquota_iva: { $ref: "#/components/schemas/Articolo/properties/aliquota_iva" }
+        um: { type: [string, "null"] }
+        categoria: { type: [string, "null"] }
+        giacenza: { $ref: "#/components/schemas/Articolo/properties/giacenza" }
+        attivo: { type: boolean }
+    Errore:
+      type: object
+      required: [errore]
+      properties:
+        errore: { type: string }
+
+  responses:
+    NonValido:
+      description: Dati non validi (campo mancante, formato errato, campo non modificabile)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Errore" }
+          example: { errore: prezzo_cent deve essere un intero positivo (centesimi) }
+    NonTrovato:
+      description: Articolo inesistente
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Errore" }
+          example: { errore: articolo non trovato }
+    TroppeChiamate:
+      description: Superato il limite di 5 chiamate al secondo
+      headers:
+        Retry-After:
+          description: Secondi da aspettare prima di riprovare
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Errore" }
+          example: { errore: troppe richieste }
+    Errore:
+      description: Errore del servizio
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Errore" }

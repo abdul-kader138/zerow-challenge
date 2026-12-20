@@ -1,0 +1,14 @@
+[
+  {"sku":"VT-0310","ean":"8005550110003","descrizione":"Viti TPS 3x10 zincate conf. 500","prezzo_cent":690,"aliquota_iva":22,"um":"CF","categoria":"Viteria","fornitore":"A","giacenza":120,"attivo":true},
+  {"sku":"VT-0440","ean":"8005550110379","descrizione":"Viti TPS 4x40 zincate conf. 200","prezzo_cent":540,"aliquota_iva":22,"um":"CF","categoria":"Viteria","fornitore":"A","giacenza":80,"attivo":true},
+  {"sku":"TS-0630","ean":"8005550110744","descrizione":"Tasselli nylon 6x30 conf. 100","prezzo_cent":320,"aliquota_iva":22,"um":"CF","categoria":"Fissaggi","fornitore":"A","giacenza":45,"attivo":true},
+  {"sku":"TS-0840","ean":"8005550111116","descrizione":"Tasselli nylon 8x40 conf. 100","prezzo_cent":475,"aliquota_iva":22,"um":"CF","categoria":"Fissaggi","fornitore":"A","giacenza":0,"attivo":true},
+  {"sku":"RD-0008","ean":"8005550111482","descrizione":"Rondelle piane M8 conf. 100","prezzo_cent":210,"aliquota_iva":22,"um":"CF","categoria":"Viteria","fornitore":"A","giacenza":200,"attivo":true},
+  {"sku":"DD-0006","ean":"8005550111857","descrizione":"Dadi esagonali M6 conf. 100","prezzo_cent":260,"aliquota_iva":22,"um":"CF","categoria":"Viteria","fornitore":"A","giacenza":60,"attivo":true},
+  {"sku":"UT-1001","ean":"8005550112229","descrizione":"Martello da carpentiere 500 g","prezzo_cent":1250,"aliquota_iva":22,"um":"PZ","categoria":"Utensili","fornitore":"B","giacenza":14,"attivo":true},
+  {"sku":"UT-1002","ean":"8005550112595","descrizione":"Cacciavite a croce PH2","prezzo_cent":400,"aliquota_iva":22,"um":"PZ","categoria":"Utensili","fornitore":"B","giacenza":30,"attivo":true},
+  {"sku":"UT-1003","ean":"8005550112960","descrizione":"Pinza universale 180 mm","prezzo_cent":900,"aliquota_iva":22,"um":"PZ","categoria":"Utensili","fornitore":"B","giacenza":9,"attivo":true},
+  {"sku":"UT-1004","ean":"8005550113332","descrizione":"Banco sega da cantiere 315 mm","prezzo_cent":100000,"aliquota_iva":22,"um":"PZ","categoria":"Macchine","fornitore":"B","giacenza":2,"attivo":true},
+  {"sku":"CV-2001","ean":"8005550113707","descrizione":"Cavo elettrico FS17 1,5 mm²","prezzo_cent":50,"aliquota_iva":22,"um":"MT","categoria":"Elettrico","fornitore":"B","giacenza":500,"attivo":true},
+  {"sku":"CH-3001","ean":"8005550114070","descrizione":"Chiave inglese regolabile 250 mm","prezzo_cent":1100,"aliquota_iva":22,"um":"PZ","categoria":"Utensili","fornitore":"B","giacenza":7,"attivo":true}
+]
