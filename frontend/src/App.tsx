@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { ottieniImportazione } from './api.ts'
 import { Anteprima } from './componenti/Anteprima.tsx'
-import { IconaCassetta, IconaErrore } from './componenti/icone.tsx'
+import { IconaErrore, IconaManifesto } from './componenti/icone.tsx'
 import { ModuloCaricamento } from './componenti/ModuloCaricamento.tsx'
 import { SelettoreTema } from './componenti/SelettoreTema.tsx'
 import { Storico } from './componenti/Storico.tsx'
@@ -36,7 +36,7 @@ export default function App() {
       <header className="intestazione-app">
         <div className="marchio">
           <div className="simbolo-marchio">
-            <IconaCassetta size={22} />
+            <IconaManifesto size={22} />
           </div>
           <div>
             <h1>Importazione listini fornitori</h1>

@@ -73,6 +73,8 @@ export function ModuloCaricamento({ onImportazionePreparata }: Props) {
         onDragLeave={() => setSulBersaglio(false)}
         onDrop={gestisciRilascio}
       >
+        <span className="mira-dx" aria-hidden="true" />
+        <span className="mira-sx" aria-hidden="true" />
         <span className="icona-rilascio">
           <IconaCaricamento size={26} />
         </span>

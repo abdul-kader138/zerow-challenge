@@ -101,12 +101,12 @@ export const IconaCronologia = ({ size }: Props) =>
     size,
   )
 
-export const IconaCassetta = ({ size }: Props) =>
+export const IconaManifesto = ({ size }: Props) =>
   base(
     <>
-      <path d="M3 9h18l-1.5 10.5A2 2 0 0 1 17.5 21h-11a2 2 0 0 1-2-1.5L3 9Z" />
-      <path d="M8 9V6a4 4 0 0 1 8 0v3" />
-      <path d="M3 9h18" />
+      <path d="M9 3h6a1 1 0 0 1 1 1v1h1a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1V4a1 1 0 0 1 1-1Z" />
+      <path d="M9 12l2 2 4-4" />
+      <path d="M8 17h8" />
     </>,
     size,
   )

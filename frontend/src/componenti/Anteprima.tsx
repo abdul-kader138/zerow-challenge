@@ -48,7 +48,7 @@ function RigaTabella({ riga }: { riga: RigaImportazione }) {
   const Icona = ICONE_AZIONE[riga.azione]
   return (
     <tr className={`riga-azione-${riga.azione}`}>
-      <td>{riga.numeroRiga}</td>
+      <td className="cella-riga-numero">{String(riga.numeroRiga).padStart(2, '0')}</td>
       <td className="cella-sku">{riga.sku ?? '—'}</td>
       <td>
         <span className={`etichetta etichetta-${riga.azione}`}>
@@ -78,13 +78,13 @@ function RigaTabella({ riga }: { riga: RigaImportazione }) {
       </td>
       <td>
         {riga.esito === 'applicata' && (
-          <span className="esito-cella" style={{ color: 'var(--colore-successo)' }}>
+          <span className="esito-cella" style={{ color: 'var(--c-successo)' }}>
             <IconaSpunta size={14} />
             Applicata
           </span>
         )}
         {riga.esito === 'fallita' && (
-          <span className="esito-cella" style={{ color: 'var(--colore-pericolo)' }} title={riga.esitoDettaglio ?? ''}>
+          <span className="esito-cella" style={{ color: 'var(--c-pericolo)' }} title={riga.esitoDettaglio ?? ''}>
             <IconaErrore size={14} />
             Fallita
           </span>
@@ -123,8 +123,8 @@ export function Anteprima({ importazione, onAggiornata }: Props) {
       <div className="intestazione-anteprima">
         <div>
           <h2>{importazione.nomeFile}</h2>
-          <p className="testo-secondario">
-            Fornitore {importazione.fornitore} ·{' '}
+          <p className="testo-secondario filo-stato">
+            Fornitore {importazione.fornitore}
             <span className={`badge-stato badge-stato-${importazione.stato}`}>{ETICHETTE_STATO[importazione.stato]}</span>
           </p>
         </div>
@@ -136,39 +136,39 @@ export function Anteprima({ importazione, onAggiornata }: Props) {
       </div>
 
       <div className="riepilogo">
-        <div className="tessera tessera-crea">
-          <IconaNuovo size={18} />
+        <div className="voce-riepilogo voce-riepilogo-crea">
+          <IconaNuovo size={17} />
           <div>
             <div className="numero">{r.nuovi}</div>
-            <div className="etichetta-tessera">Nuovi</div>
+            <div className="etichetta-voce">Nuovi</div>
           </div>
         </div>
-        <div className="tessera tessera-aggiorna">
-          <IconaAggiorna size={18} />
+        <div className="voce-riepilogo voce-riepilogo-aggiorna">
+          <IconaAggiorna size={17} />
           <div>
             <div className="numero">{r.aggiornamenti}</div>
-            <div className="etichetta-tessera">Aggiornamenti</div>
+            <div className="etichetta-voce">Aggiornamenti</div>
           </div>
         </div>
-        <div className="tessera tessera-neutra">
-          <IconaInvariato size={18} />
+        <div className="voce-riepilogo voce-riepilogo-neutra">
+          <IconaInvariato size={17} />
           <div>
             <div className="numero">{r.senzaModifiche}</div>
-            <div className="etichetta-tessera">Invariati</div>
+            <div className="etichetta-voce">Invariati</div>
           </div>
         </div>
-        <div className="tessera tessera-conflitto">
-          <IconaConflitto size={18} />
+        <div className="voce-riepilogo voce-riepilogo-conflitto">
+          <IconaConflitto size={17} />
           <div>
             <div className="numero">{r.conflitti}</div>
-            <div className="etichetta-tessera">Conflitti</div>
+            <div className="etichetta-voce">Conflitti</div>
           </div>
         </div>
-        <div className="tessera tessera-errore">
-          <IconaErrore size={18} />
+        <div className="voce-riepilogo voce-riepilogo-errore">
+          <IconaErrore size={17} />
           <div>
             <div className="numero">{r.errori}</div>
-            <div className="etichetta-tessera">Errori</div>
+            <div className="etichetta-voce">Errori</div>
           </div>
         </div>
       </div>

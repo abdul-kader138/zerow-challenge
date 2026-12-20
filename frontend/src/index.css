@@ -1,61 +1,71 @@
 /*
-  Palette "ferramenta": neutri caldi + accento ambra (non il blu/viola o il verde
-  acido di default). Layout: colonna unica, card impilate, pensato per essere
-  scansionato (riepilogo prima del dettaglio), non letto come un articolo.
+  Direzione: "manifesto/ledger tecnico", non un dashboard SaaS generico.
+  Il contenuto reale è un confronto fra due elenchi di articoli (un manifesto
+  di import/export), quindi la tipografia tratta sku, codici e numeri come dati
+  da allineare (monospazio, tabular-nums), non come prosa. Grigi freddi da
+  carta da disegno, non il crema caldo da landing page; un solo accento --
+  un blu acciaio da tiraline, non l'indaco/viola o il verde acido di default --
+  riservato a brand e interazione: gli stati (nuovo/avviso/errore) usano colori
+  semantici del tutto separati, mai l'accento.
 */
 :root {
-  --colore-sfondo: #f7f5f1;
-  --colore-superficie: #ffffff;
-  --colore-superficie-alta: #fdf8ef;
-  --colore-bordo: #e5ddd0;
-  --colore-testo: #262019;
-  --colore-testo-attenuato: #776b5a;
-  --colore-accento: #b45309;
-  --colore-accento-scuro: #92400e;
-  --colore-accento-testo: #fffaf2;
+  --c-bg: #eef1f4;
+  --c-superficie: #ffffff;
+  --c-superficie-alta: #f3f6f9;
+  --c-bordo: #d8dee4;
+  --c-bordo-forte: #b9c3cc;
+  --c-testo: #161a1f;
+  --c-testo-attenuato: #5c6672;
+  --c-griglia: rgba(22, 26, 31, 0.035);
 
-  --colore-successo: #166534;
-  --colore-successo-bg: #dcf5e3;
-  --colore-avviso: #92400e;
-  --colore-avviso-bg: #fdecc8;
-  --colore-pericolo: #9f1d1d;
-  --colore-pericolo-bg: #fbdfdf;
-  --colore-info: #1d4ed8;
-  --colore-info-bg: #dde6fb;
-  --colore-neutro-bg: #efe9dd;
-  --colore-neutro-testo: #5c5342;
+  --c-accento: #2b5d7c;
+  --c-accento-scuro: #1f4760;
+  --c-accento-tenue: #e2ecf1;
+  --c-accento-testo: #fbfdfe;
 
-  --font-display: 'Manrope', system-ui, sans-serif;
-  --font-testo: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+  --c-successo: #15703f;
+  --c-successo-bg: #dcf0e2;
+  --c-avviso: #8a5a07;
+  --c-avviso-bg: #f6e8c8;
+  --c-pericolo: #9e2020;
+  --c-pericolo-bg: #f8dcdc;
+  --c-neutro-bg: #e4e8ec;
+  --c-neutro-testo: #4c5660;
 
-  --raggio: 12px;
-  --raggio-piccolo: 7px;
-  --ombra: 0 1px 2px rgba(38, 32, 25, 0.06), 0 8px 24px -16px rgba(38, 32, 25, 0.18);
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-testo: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --raggio: 10px;
+  --raggio-piccolo: 6px;
+  --ombra: 0 1px 2px rgba(17, 21, 26, 0.05), 0 10px 28px -20px rgba(17, 21, 26, 0.35);
 
   color-scheme: light;
 }
 
 :root[data-tema='scuro'] {
-  --colore-sfondo: #17130f;
-  --colore-superficie: #211b14;
-  --colore-superficie-alta: #272019;
-  --colore-bordo: #3a3122;
-  --colore-testo: #f3ede1;
-  --colore-testo-attenuato: #b3a68e;
-  --colore-accento: #f0a438;
-  --colore-accento-scuro: #c47f1f;
-  --colore-accento-testo: #241a05;
+  --c-bg: #10141a;
+  --c-superficie: #171c23;
+  --c-superficie-alta: #1c222a;
+  --c-bordo: #2b333c;
+  --c-bordo-forte: #3c4650;
+  --c-testo: #edf1f4;
+  --c-testo-attenuato: #93a1ad;
+  --c-griglia: rgba(255, 255, 255, 0.035);
 
-  --colore-successo: #6ee0a0;
-  --colore-successo-bg: #163626;
-  --colore-avviso: #f3c768;
-  --colore-avviso-bg: #3a2c0e;
-  --colore-pericolo: #f3a3a3;
-  --colore-pericolo-bg: #3d1d1d;
-  --colore-info: #a9c3f5;
-  --colore-info-bg: #1b2846;
-  --colore-neutro-bg: #2c2518;
-  --colore-neutro-testo: #cabe9f;
+  --c-accento: #7cb9dd;
+  --c-accento-scuro: #9dcbe8;
+  --c-accento-tenue: #1c2e38;
+  --c-accento-testo: #0c1a22;
+
+  --c-successo: #68d99c;
+  --c-successo-bg: #163726;
+  --c-avviso: #e8bc5f;
+  --c-avviso-bg: #3a2c10;
+  --c-pericolo: #ee9999;
+  --c-pericolo-bg: #3c1d1d;
+  --c-neutro-bg: #242b32;
+  --c-neutro-testo: #b7c1ca;
 
   color-scheme: dark;
 }
@@ -71,8 +81,10 @@ body {
 
 body {
   margin: 0;
-  background: var(--colore-sfondo);
-  color: var(--colore-testo);
+  background-color: var(--c-bg);
+  background-image: linear-gradient(var(--c-griglia) 1px, transparent 1px), linear-gradient(90deg, var(--c-griglia) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--c-testo);
   font-family: var(--font-testo);
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -86,12 +98,18 @@ h3 {
   margin: 0;
 }
 
-table {
+table,
+.mono {
   font-variant-numeric: tabular-nums;
 }
 
+code,
+.mono {
+  font-family: var(--font-mono);
+}
+
 :focus-visible {
-  outline: 2px solid var(--colore-accento);
+  outline: 2px solid var(--c-accento);
   outline-offset: 2px;
 }
 
