@@ -102,12 +102,20 @@ iniziale di `mock-gestionale/articoli.json`.
 ```
 cd backend
 npm install
-PORT=3000 GESTIONALE_URL=http://localhost:4000 npm run dev
+cp .env.example .env
+npm run dev
 ```
 
-Risponde su `http://localhost:3000`. `PORT` e `GESTIONALE_URL` sono le due variabili
-d'ambiente richieste dalla consegna; se non le imposti, i valori di default sono proprio
-quelli mostrati sopra (vedi anche `backend/.env.example`). Il database SQLite viene creato al
+Modifica `backend/.env` se devi cambiare gli indirizzi:
+
+```dotenv
+PORT=3000
+GESTIONALE_URL=http://localhost:4000
+```
+
+Il backend carica automaticamente questo file tramite Node 24. Sono supportate anche le
+variabili impostate direttamente nella shell, per esempio `PORT=3000 GESTIONALE_URL=...`.
+Se non le imposti, usa i valori di default mostrati sopra. Il database SQLite viene creato al
 primo avvio in `backend/dati/importazioni.db` (percorso personalizzabile con `DATABASE_PATH`).
 
 Conferma che risponda:
