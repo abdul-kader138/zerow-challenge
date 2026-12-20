@@ -1,10 +1,103 @@
+/*
+  Palette "ferramenta": neutri caldi + accento ambra (non il blu/viola o il verde
+  acido di default). Layout: colonna unica, card impilate, pensato per essere
+  scansionato (riepilogo prima del dettaglio), non letto come un articolo.
+*/
+:root {
+  --colore-sfondo: #f7f5f1;
+  --colore-superficie: #ffffff;
+  --colore-superficie-alta: #fdf8ef;
+  --colore-bordo: #e5ddd0;
+  --colore-testo: #262019;
+  --colore-testo-attenuato: #776b5a;
+  --colore-accento: #b45309;
+  --colore-accento-scuro: #92400e;
+  --colore-accento-testo: #fffaf2;
+
+  --colore-successo: #166534;
+  --colore-successo-bg: #dcf5e3;
+  --colore-avviso: #92400e;
+  --colore-avviso-bg: #fdecc8;
+  --colore-pericolo: #9f1d1d;
+  --colore-pericolo-bg: #fbdfdf;
+  --colore-info: #1d4ed8;
+  --colore-info-bg: #dde6fb;
+  --colore-neutro-bg: #efe9dd;
+  --colore-neutro-testo: #5c5342;
+
+  --font-display: 'Manrope', system-ui, sans-serif;
+  --font-testo: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+
+  --raggio: 12px;
+  --raggio-piccolo: 7px;
+  --ombra: 0 1px 2px rgba(38, 32, 25, 0.06), 0 8px 24px -16px rgba(38, 32, 25, 0.18);
+
+  color-scheme: light;
+}
+
+:root[data-tema='scuro'] {
+  --colore-sfondo: #17130f;
+  --colore-superficie: #211b14;
+  --colore-superficie-alta: #272019;
+  --colore-bordo: #3a3122;
+  --colore-testo: #f3ede1;
+  --colore-testo-attenuato: #b3a68e;
+  --colore-accento: #f0a438;
+  --colore-accento-scuro: #c47f1f;
+  --colore-accento-testo: #241a05;
+
+  --colore-successo: #6ee0a0;
+  --colore-successo-bg: #163626;
+  --colore-avviso: #f3c768;
+  --colore-avviso-bg: #3a2c0e;
+  --colore-pericolo: #f3a3a3;
+  --colore-pericolo-bg: #3d1d1d;
+  --colore-info: #a9c3f5;
+  --colore-info-bg: #1b2846;
+  --colore-neutro-bg: #2c2518;
+  --colore-neutro-testo: #cabe9f;
+
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background: #f4f5f7;
-  color: #1a1a2e;
+  background: var(--colore-sfondo);
+  color: var(--colore-testo);
+  font-family: var(--font-testo);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  margin: 0;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--colore-accento);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }

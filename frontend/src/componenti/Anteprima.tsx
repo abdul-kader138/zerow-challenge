@@ -1,6 +1,15 @@
-import { useState } from 'react'
+import { useState, type ReactElement } from 'react'
 import { approvaImportazione } from '../api.ts'
 import type { Importazione, RigaImportazione } from '../tipi.ts'
+import {
+  IconaAggiorna,
+  IconaConflitto,
+  IconaErrore,
+  IconaInvariato,
+  IconaNuovo,
+  IconaOrologio,
+  IconaSpunta,
+} from './icone.tsx'
 
 type Props = {
   importazione: Importazione
@@ -15,18 +24,37 @@ const ETICHETTE_AZIONE: Record<RigaImportazione['azione'], string> = {
   errore: 'Errore',
 }
 
+const ICONE_AZIONE: Record<RigaImportazione['azione'], (props: { size?: number }) => ReactElement> = {
+  crea: IconaNuovo,
+  aggiorna: IconaAggiorna,
+  nessuna_modifica: IconaInvariato,
+  conflitto: IconaConflitto,
+  errore: IconaErrore,
+}
+
+const ETICHETTE_STATO: Record<Importazione['stato'], string> = {
+  bozza: 'In attesa di approvazione',
+  approvazione_in_corso: 'Approvazione in corso',
+  applicata: 'Applicata',
+  applicata_con_errori: 'Applicata con errori',
+}
+
 function formatValore(v: unknown): string {
   if (v === null || v === undefined) return '—'
   return String(v)
 }
 
 function RigaTabella({ riga }: { riga: RigaImportazione }) {
+  const Icona = ICONE_AZIONE[riga.azione]
   return (
     <tr className={`riga-azione-${riga.azione}`}>
       <td>{riga.numeroRiga}</td>
-      <td>{riga.sku ?? '—'}</td>
+      <td className="cella-sku">{riga.sku ?? '—'}</td>
       <td>
-        <span className={`etichetta etichetta-${riga.azione}`}>{ETICHETTE_AZIONE[riga.azione]}</span>
+        <span className={`etichetta etichetta-${riga.azione}`}>
+          <Icona size={13} />
+          {ETICHETTE_AZIONE[riga.azione]}
+        </span>
       </td>
       <td>
         {riga.azione === 'errore' || riga.azione === 'conflitto' ? (
@@ -35,7 +63,10 @@ function RigaTabella({ riga }: { riga: RigaImportazione }) {
           <ul className="lista-differenze">
             {riga.differenze.map((d) => (
               <li key={d.campo}>
-                <strong>{d.campo}</strong>: {formatValore(d.da)} → {formatValore(d.a)}
+                <span className="nome-campo">{d.campo}</span>
+                <span className="valore-prima">{formatValore(d.da)}</span>
+                <span>→</span>
+                <span className="valore-dopo">{formatValore(d.a)}</span>
               </li>
             ))}
           </ul>
@@ -46,9 +77,24 @@ function RigaTabella({ riga }: { riga: RigaImportazione }) {
         )}
       </td>
       <td>
-        {riga.esito === 'applicata' && <span className="etichetta etichetta-successo">Applicata</span>}
-        {riga.esito === 'fallita' && <span className="etichetta etichetta-errore" title={riga.esitoDettaglio ?? ''}>Fallita</span>}
-        {!riga.esito && (riga.azione === 'crea' || riga.azione === 'aggiorna') && <span className="testo-secondario">in attesa</span>}
+        {riga.esito === 'applicata' && (
+          <span className="esito-cella" style={{ color: 'var(--colore-successo)' }}>
+            <IconaSpunta size={14} />
+            Applicata
+          </span>
+        )}
+        {riga.esito === 'fallita' && (
+          <span className="esito-cella" style={{ color: 'var(--colore-pericolo)' }} title={riga.esitoDettaglio ?? ''}>
+            <IconaErrore size={14} />
+            Fallita
+          </span>
+        )}
+        {!riga.esito && (riga.azione === 'crea' || riga.azione === 'aggiorna') && (
+          <span className="esito-cella">
+            <IconaOrologio size={14} />
+            in attesa
+          </span>
+        )}
       </td>
     </tr>
   )
@@ -76,9 +122,10 @@ export function Anteprima({ importazione, onAggiornata }: Props) {
     <div className="scheda anteprima">
       <div className="intestazione-anteprima">
         <div>
-          <h2>Importazione {importazione.nomeFile}</h2>
+          <h2>{importazione.nomeFile}</h2>
           <p className="testo-secondario">
-            Fornitore {importazione.fornitore} · stato: <strong>{importazione.stato}</strong>
+            Fornitore {importazione.fornitore} ·{' '}
+            <span className={`badge-stato badge-stato-${importazione.stato}`}>{ETICHETTE_STATO[importazione.stato]}</span>
           </p>
         </div>
         {importazione.stato === 'bozza' && (
@@ -89,31 +136,68 @@ export function Anteprima({ importazione, onAggiornata }: Props) {
       </div>
 
       <div className="riepilogo">
-        <span className="pillola pillola-crea">{r.nuovi} nuovi</span>
-        <span className="pillola pillola-aggiorna">{r.aggiornamenti} aggiornamenti</span>
-        <span className="pillola pillola-neutra">{r.senzaModifiche} invariati</span>
-        <span className="pillola pillola-conflitto">{r.conflitti} conflitti</span>
-        <span className="pillola pillola-errore">{r.errori} errori</span>
+        <div className="tessera tessera-crea">
+          <IconaNuovo size={18} />
+          <div>
+            <div className="numero">{r.nuovi}</div>
+            <div className="etichetta-tessera">Nuovi</div>
+          </div>
+        </div>
+        <div className="tessera tessera-aggiorna">
+          <IconaAggiorna size={18} />
+          <div>
+            <div className="numero">{r.aggiornamenti}</div>
+            <div className="etichetta-tessera">Aggiornamenti</div>
+          </div>
+        </div>
+        <div className="tessera tessera-neutra">
+          <IconaInvariato size={18} />
+          <div>
+            <div className="numero">{r.senzaModifiche}</div>
+            <div className="etichetta-tessera">Invariati</div>
+          </div>
+        </div>
+        <div className="tessera tessera-conflitto">
+          <IconaConflitto size={18} />
+          <div>
+            <div className="numero">{r.conflitti}</div>
+            <div className="etichetta-tessera">Conflitti</div>
+          </div>
+        </div>
+        <div className="tessera tessera-errore">
+          <IconaErrore size={18} />
+          <div>
+            <div className="numero">{r.errori}</div>
+            <div className="etichetta-tessera">Errori</div>
+          </div>
+        </div>
       </div>
 
-      {errore && <p className="messaggio-errore">{errore}</p>}
+      {errore && (
+        <p className="messaggio-errore">
+          <IconaErrore size={16} />
+          {errore}
+        </p>
+      )}
 
-      <table className="tabella-righe">
-        <thead>
-          <tr>
-            <th>Riga</th>
-            <th>SKU</th>
-            <th>Azione</th>
-            <th>Dettaglio</th>
-            <th>Esito</th>
-          </tr>
-        </thead>
-        <tbody>
-          {importazione.righe.map((riga) => (
-            <RigaTabella key={riga.numeroRiga} riga={riga} />
-          ))}
-        </tbody>
-      </table>
+      <div className="contenitore-tabella">
+        <table className="tabella-righe">
+          <thead>
+            <tr>
+              <th>Riga</th>
+              <th>SKU</th>
+              <th>Azione</th>
+              <th>Dettaglio</th>
+              <th>Esito</th>
+            </tr>
+          </thead>
+          <tbody>
+            {importazione.righe.map((riga) => (
+              <RigaTabella key={riga.numeroRiga} riga={riga} />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

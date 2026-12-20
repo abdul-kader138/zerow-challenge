@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import { ottieniImportazione } from './api.ts'
 import { Anteprima } from './componenti/Anteprima.tsx'
+import { IconaCassetta, IconaErrore } from './componenti/icone.tsx'
 import { ModuloCaricamento } from './componenti/ModuloCaricamento.tsx'
+import { SelettoreTema } from './componenti/SelettoreTema.tsx'
 import { Storico } from './componenti/Storico.tsx'
 import type { Importazione } from './tipi.ts'
 
@@ -32,8 +34,16 @@ export default function App() {
   return (
     <div className="app">
       <header className="intestazione-app">
-        <h1>Importazione listini fornitori</h1>
-        <p className="testo-secondario">Carica un listino, controlla cosa cambierebbe nel gestionale e approva solo quando sei pronto.</p>
+        <div className="marchio">
+          <div className="simbolo-marchio">
+            <IconaCassetta size={22} />
+          </div>
+          <div>
+            <h1>Importazione listini fornitori</h1>
+            <p className="testo-secondario">Carica un listino, controlla cosa cambierebbe nel gestionale e approva solo quando sei pronto.</p>
+          </div>
+        </div>
+        <SelettoreTema />
       </header>
 
       <main className="contenuto-app">
@@ -44,7 +54,12 @@ export default function App() {
           }}
         />
 
-        {errore && <p className="messaggio-errore">{errore}</p>}
+        {errore && (
+          <p className="messaggio-errore">
+            <IconaErrore size={16} />
+            {errore}
+          </p>
+        )}
 
         {importazione && <Anteprima importazione={importazione} onAggiornata={aggiornaImportazione} />}
 

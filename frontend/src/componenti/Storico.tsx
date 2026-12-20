@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { elencoImportazioni } from '../api.ts'
 import type { VoceStorico } from '../tipi.ts'
+import { IconaChevron, IconaCronologia, IconaErrore } from './icone.tsx'
 
 type Props = {
   aggiornamento: number
@@ -26,39 +27,53 @@ export function Storico({ aggiornamento, onSeleziona }: Props) {
 
   return (
     <div className="scheda storico">
-      <h2>Importazioni passate</h2>
-      {errore && <p className="messaggio-errore">{errore}</p>}
+      <h2>
+        <IconaCronologia size={18} />
+        Importazioni passate
+      </h2>
+      {errore && (
+        <p className="messaggio-errore">
+          <IconaErrore size={16} />
+          {errore}
+        </p>
+      )}
       {voci.length === 0 ? (
-        <p className="testo-secondario">Nessuna importazione ancora effettuata.</p>
+        <div className="stato-vuoto">
+          <IconaCronologia size={28} />
+          <p>Nessuna importazione ancora effettuata.</p>
+        </div>
       ) : (
-        <table className="tabella-righe">
-          <thead>
-            <tr>
-              <th>File</th>
-              <th>Fornitore</th>
-              <th>Creata il</th>
-              <th>Stato</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {voci.map((v) => (
-              <tr key={v.id}>
-                <td>{v.nomeFile}</td>
-                <td>{v.fornitore}</td>
-                <td>{new Date(v.creataIl).toLocaleString('it-IT')}</td>
-                <td>
-                  <span className={`etichetta etichetta-stato-${v.stato}`}>{ETICHETTE_STATO[v.stato]}</span>
-                </td>
-                <td>
-                  <button className="pulsante-secondario" onClick={() => onSeleziona(v.id)}>
-                    Apri
-                  </button>
-                </td>
+        <div className="contenitore-tabella">
+          <table className="tabella-righe">
+            <thead>
+              <tr>
+                <th>File</th>
+                <th>Fornitore</th>
+                <th>Creata il</th>
+                <th>Stato</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {voci.map((v) => (
+                <tr key={v.id}>
+                  <td>{v.nomeFile}</td>
+                  <td>{v.fornitore}</td>
+                  <td>{new Date(v.creataIl).toLocaleString('it-IT')}</td>
+                  <td>
+                    <span className={`badge-stato badge-stato-${v.stato}`}>{ETICHETTE_STATO[v.stato]}</span>
+                  </td>
+                  <td className="cella-apri">
+                    <button className="pulsante-secondario" onClick={() => onSeleziona(v.id)}>
+                      Apri
+                      <IconaChevron size={14} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )
