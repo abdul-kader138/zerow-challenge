@@ -49,7 +49,7 @@ export function ModuloCaricamento({ onImportazionePreparata }: Props) {
   }
 
   return (
-    <form className="scheda modulo-caricamento" onSubmit={handleSubmit}>
+    <form className="scheda modulo-caricamento" onSubmit={handleSubmit} aria-busy={inCorso}>
       <div className="intestazione-modulo">
         <div className="titolo-marchio">
           <h2>Nuova importazione</h2>
@@ -57,7 +57,7 @@ export function ModuloCaricamento({ onImportazionePreparata }: Props) {
         </div>
         <div className="segmento-fornitore" role="radiogroup" aria-label="Fornitore">
           {(['A', 'B'] as const).map((f) => (
-            <button key={f} type="button" role="radio" aria-pressed={fornitore === f} aria-checked={fornitore === f} onClick={() => setFornitore(f)}>
+            <button key={f} type="button" role="radio" aria-checked={fornitore === f} onClick={() => setFornitore(f)}>
               Fornitore {f}
             </button>
           ))}
@@ -66,6 +66,13 @@ export function ModuloCaricamento({ onImportazionePreparata }: Props) {
 
       <label
         className={`zona-rilascio${sulBersaglio ? ' sul-bersaglio' : ''}`}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            inputRef.current?.click()
+          }
+        }}
         onDragOver={(e) => {
           e.preventDefault()
           setSulBersaglio(true)
@@ -98,7 +105,7 @@ export function ModuloCaricamento({ onImportazionePreparata }: Props) {
       )}
 
       {errore && (
-        <p className="messaggio-errore">
+        <p className="messaggio-errore" role="alert">
           <IconaErrore size={16} />
           {errore}
         </p>

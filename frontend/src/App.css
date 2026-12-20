@@ -201,7 +201,7 @@ button:disabled {
   letter-spacing: 0.02em;
 }
 
-.segmento-fornitore button[aria-pressed='true'] {
+.segmento-fornitore button[aria-checked='true'] {
   background: var(--c-accento);
   color: var(--c-accento-testo);
 }
@@ -290,7 +290,15 @@ button:disabled {
 }
 
 .zona-rilascio input[type='file'] {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .zona-rilascio .icona-rilascio {
@@ -620,6 +628,30 @@ button:disabled {
   font-size: var(--t-base);
 }
 
+.visivamente-nascosto {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.esito-dettaglio {
+  display: block;
+  margin-top: 5px;
+  max-width: 260px;
+  color: var(--c-pericolo);
+  font-family: var(--font-testo);
+  font-size: var(--t-sm);
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 .esito-cella {
   display: inline-flex;
   align-items: center;
@@ -646,6 +678,10 @@ button:disabled {
 .cella-apri {
   width: 1%;
   white-space: nowrap;
+}
+
+.tabella-righe caption {
+  text-align: left;
 }
 
 /* ---------- responsive ---------- */

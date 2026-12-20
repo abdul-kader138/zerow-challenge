@@ -16,13 +16,21 @@ export default function App() {
 
   useEffect(() => {
     if (!importazioneId) return
-    setErrore(null)
+    let attiva = true
     ottieniImportazione(importazioneId)
-      .then(setImportazione)
-      .catch((err) => setErrore((err as Error).message))
+      .then((risultato) => {
+        if (attiva) setImportazione(risultato)
+      })
+      .catch((err) => {
+        if (attiva) setErrore((err as Error).message)
+      })
+    return () => {
+      attiva = false
+    }
   }, [importazioneId])
 
   function selezionaImportazione(id: string) {
+    setErrore(null)
     setImportazioneId(id)
   }
 
@@ -55,7 +63,7 @@ export default function App() {
         />
 
         {errore && (
-          <p className="messaggio-errore">
+          <p className="messaggio-errore" role="alert">
             <IconaErrore size={16} />
             {errore}
           </p>

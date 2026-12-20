@@ -32,7 +32,7 @@ export function Storico({ aggiornamento, onSeleziona }: Props) {
         Importazioni passate
       </h2>
       {errore && (
-        <p className="messaggio-errore">
+        <p className="messaggio-errore" role="alert">
           <IconaErrore size={16} />
           {errore}
         </p>
@@ -45,13 +45,14 @@ export function Storico({ aggiornamento, onSeleziona }: Props) {
       ) : (
         <div className="contenitore-tabella">
           <table className="tabella-righe">
+            <caption className="visivamente-nascosto">Storico delle importazioni effettuate</caption>
             <thead>
               <tr>
-                <th>File</th>
-                <th>Fornitore</th>
-                <th>Creata il</th>
-                <th>Stato</th>
-                <th></th>
+                <th scope="col">File</th>
+                <th scope="col">Fornitore</th>
+                <th scope="col">Creata il</th>
+                <th scope="col">Stato</th>
+                <th scope="col"><span className="visivamente-nascosto">Azioni</span></th>
               </tr>
             </thead>
             <tbody>

@@ -84,10 +84,13 @@ function RigaTabella({ riga }: { riga: RigaImportazione }) {
           </span>
         )}
         {riga.esito === 'fallita' && (
-          <span className="esito-cella" style={{ color: 'var(--c-pericolo)' }} title={riga.esitoDettaglio ?? ''}>
-            <IconaErrore size={14} />
-            Fallita
-          </span>
+          <div>
+            <span className="esito-cella" style={{ color: 'var(--c-pericolo)' }}>
+              <IconaErrore size={14} />
+              Fallita
+            </span>
+            {riga.esitoDettaglio && <span className="esito-dettaglio">{riga.esitoDettaglio}</span>}
+          </div>
         )}
         {!riga.esito && (riga.azione === 'crea' || riga.azione === 'aggiorna') && (
           <span className="esito-cella">
@@ -174,7 +177,7 @@ export function Anteprima({ importazione, onAggiornata }: Props) {
       </div>
 
       {errore && (
-        <p className="messaggio-errore">
+        <p className="messaggio-errore" role="alert">
           <IconaErrore size={16} />
           {errore}
         </p>
@@ -182,13 +185,14 @@ export function Anteprima({ importazione, onAggiornata }: Props) {
 
       <div className="contenitore-tabella">
         <table className="tabella-righe">
+          <caption className="visivamente-nascosto">Dettaglio delle righe dell'importazione</caption>
           <thead>
             <tr>
-              <th>Riga</th>
-              <th>SKU</th>
-              <th>Azione</th>
-              <th>Dettaglio</th>
-              <th>Esito</th>
+              <th scope="col">Riga</th>
+              <th scope="col">SKU</th>
+              <th scope="col">Azione</th>
+              <th scope="col">Dettaglio</th>
+              <th scope="col">Esito</th>
             </tr>
           </thead>
           <tbody>
