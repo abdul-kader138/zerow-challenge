@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import { Router, type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer'
 import { riepiloga } from '../tipi.ts'
 import { ErroreValidazione, type ServizioImportazioni } from './servizio.ts'
@@ -46,6 +46,16 @@ export function creaRotteImportazioni(servizio: ServizioImportazioni): Router {
       console.error('errore nell\'approvazione importazione:', errore)
       res.status(502).json({ errore: 'il gestionale non ha risposto correttamente, riprovare' })
     }
+  })
+
+  // Multer runs before the handler above, so upload errors need an explicit JSON response.
+  router.use((errore: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (errore instanceof multer.MulterError) {
+      const messaggio = errore.code === 'LIMIT_FILE_SIZE' ? 'file troppo grande (massimo 10 MB)' : `upload non valido: ${errore.message}`
+      return res.status(400).json({ errore: messaggio })
+    }
+    if (errore instanceof Error) return res.status(400).json({ errore: errore.message })
+    return res.status(400).json({ errore: 'upload non valido' })
   })
 
   return router

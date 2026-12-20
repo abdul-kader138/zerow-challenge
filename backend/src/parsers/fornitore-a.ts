@@ -18,10 +18,12 @@ export const parserFornitoreA: Parser = (contenuto) => {
     try {
       if (!sku) throw new Error('sku mancante')
       const descrizione = richiedi(riga.descrizione, 'descrizione')
-      const prezzo = Number.parseFloat(riga.prezzo ?? '')
-      if (!Number.isFinite(prezzo)) throw new Error(`prezzo non valido: "${riga.prezzo}"`)
-      const iva = Number.parseInt(riga.iva ?? '', 10)
-      if (!Number.isFinite(iva)) throw new Error(`iva non valida: "${riga.iva}"`)
+      const prezzoGrezzo = (riga.prezzo ?? '').trim()
+      if (!/^\d+(?:\.\d{1,2})?$/.test(prezzoGrezzo)) throw new Error(`prezzo non valido: "${riga.prezzo}"`)
+      const prezzo = Number(prezzoGrezzo)
+      const ivaGrezza = (riga.iva ?? '').trim()
+      if (!/^\d+$/.test(ivaGrezza)) throw new Error(`iva non valida: "${riga.iva}"`)
+      const iva = Number(ivaGrezza)
 
       righe.push({
         tipo: 'valida',

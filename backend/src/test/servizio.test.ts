@@ -118,6 +118,16 @@ test('una riga con errore di parsing non viene mai inviata al gestionale', async
   assert.equal(gestionale.chiamateScrittura, 0)
 })
 
+test('uno sku duplicato nello stesso file viene bloccato interamente', async () => {
+  const csv = `${CSV_A_SEMPLICE}VT-0310,8005550110003,Seconda riga,8.00,22,CF,Viteria,\n`
+  const { servizio, gestionale } = costruisci([])
+  const { id } = await servizio.preparaImportazione({ fornitore: 'A', nomeFile: 'listino.csv', contenutoCsv: csv })
+  const importazione = servizio.ottieniImportazione(id)!
+  assert.ok(importazione.righe.every((riga) => riga.azione === 'errore'))
+  await servizio.approvaImportazione(id)
+  assert.equal(gestionale.chiamateScrittura, 0)
+})
+
 test('un campo assente nel formato del fornitore (es. categoria per B) non viene azzerato in un aggiornamento', async () => {
   const CSV_B_SEMPLICE =
     'CODICE;DESCRIZIONE;EAN;UM;Q.TA CONF.;PREZZO CONF.;IVA\nUT-1001;Martello nuovo;8005550112229;pz;1;20,00;22\n'
@@ -148,4 +158,14 @@ test('approvare due volte la stessa importazione non ripete le chiamate di scrit
   assert.equal(gestionale.chiamateScrittura, 1)
   await servizio.approvaImportazione(id)
   assert.equal(gestionale.chiamateScrittura, 1) // non richiamato di nuovo: la riga risultava già "applicata"
+})
+
+test('non sovrascrive un valore cambiato nel gestionale dopo la preview', async () => {
+  const { servizio, mappa } = costruisci([articolo({ sku: 'VT-0310', fornitore: 'A', prezzo_cent: 690 })])
+  const { id } = await servizio.preparaImportazione({ fornitore: 'A', nomeFile: 'listino.csv', contenutoCsv: CSV_A_SEMPLICE })
+  mappa.get('VT-0310')!.prezzo_cent = 999
+  const risultato = await servizio.approvaImportazione(id)
+  assert.equal(risultato?.stato, 'applicata_con_errori')
+  assert.equal(mappa.get('VT-0310')?.prezzo_cent, 999)
+  assert.match(risultato!.righe[0]!.esitoDettaglio!, /cambiato dopo la preview/)
 })

@@ -17,6 +17,8 @@ function calcolaDifferenze(attuale: ArticoloGestionale, proposti: CampiImportabi
 }
 
 export class ServizioImportazioni {
+  private readonly approvazioniInCorso = new Map<string, Promise<import('../tipi.ts').Importazione | null>>()
+
   constructor(
     private readonly deposito: DepositoImportazioni,
     private readonly gestionale: ClienteGestionale,
@@ -28,8 +30,18 @@ export class ServizioImportazioni {
       throw new ErroreValidazione(`fornitore non supportato: "${opzioni.fornitore}" (atteso A o B)`)
     }
     const fornitore: CodiceFornitore = opzioni.fornitore
-    const righeNormalizzate = ottieniParser(fornitore)(opzioni.contenutoCsv)
+    let righeNormalizzate
+    try {
+      righeNormalizzate = ottieniParser(fornitore)(opzioni.contenutoCsv)
+    } catch (errore) {
+      throw new ErroreValidazione(`CSV non leggibile: ${(errore as Error).message}`)
+    }
     if (righeNormalizzate.length === 0) throw new ErroreValidazione('il file non contiene righe da importare')
+
+    const occorrenze = new Map<string, number>()
+    for (const riga of righeNormalizzate) {
+      if (riga.tipo === 'valida') occorrenze.set(riga.sku, (occorrenze.get(riga.sku) ?? 0) + 1)
+    }
 
     const articoliAttuali = await this.gestionale.elencoArticoli()
     const perSku = new Map(articoliAttuali.map((a) => [a.sku, a]))
@@ -44,6 +56,20 @@ export class ServizioImportazioni {
           articoloAttuale: null,
           differenze: [],
           messaggio: riga.messaggio,
+          esito: null,
+          esitoDettaglio: null,
+        }
+      }
+
+      if ((occorrenze.get(riga.sku) ?? 0) > 1) {
+        return {
+          numeroRiga: riga.numeroRiga,
+          sku: riga.sku,
+          azione: 'errore',
+          campiProposti: null,
+          articoloAttuale: null,
+          differenze: [],
+          messaggio: `sku "${riga.sku}" duplicato nel file: nessuna delle righe viene applicata`,
           esito: null,
           esitoDettaglio: null,
         }
@@ -109,17 +135,46 @@ export class ServizioImportazioni {
 
   /** Applica al gestionale le righe "crea" e "aggiorna" di un'importazione in bozza. Idempotente: le righe già applicate non vengono ripetute. */
   async approvaImportazione(id: string) {
+    const esistente = this.approvazioniInCorso.get(id)
+    if (esistente) return esistente
+    const promessa = this.eseguiApprovazione(id)
+    this.approvazioniInCorso.set(id, promessa)
+    try {
+      return await promessa
+    } finally {
+      if (this.approvazioniInCorso.get(id) === promessa) this.approvazioniInCorso.delete(id)
+    }
+  }
+
+  private async eseguiApprovazione(id: string) {
     const importazione = this.deposito.ottieniImportazione(id)
     if (!importazione) return null
     if (importazione.stato === 'applicata') return importazione // già tutto applicato, nessuna azione
 
     this.deposito.aggiornaStatoImportazione(id, 'approvazione_in_corso', null)
 
+    // La preview è una fotografia. Prima di scrivere, verifica che i valori su cui
+    // l'operatore ha visto il diff non siano cambiati nel frattempo.
+    const articoliAlMomentoDellApprovazione = new Map(
+      (await this.gestionale.elencoArticoli()).map((articolo) => [articolo.sku, articolo]),
+    )
+
     const righeDaApplicare = importazione.righe.filter((r) => (r.azione === 'crea' || r.azione === 'aggiorna') && r.esito !== 'applicata')
 
     for (const riga of righeDaApplicare) {
       if (!riga.sku || !riga.campiProposti) continue
       try {
+        const attuale = articoliAlMomentoDellApprovazione.get(riga.sku)
+        const fotografia = riga.articoloAttuale
+        const cambiataDopoLaPreview = riga.azione === 'crea'
+          ? attuale !== undefined
+          : !attuale || !fotografia || attuale.fornitore !== fotografia.fornitore ||
+            (Object.keys(riga.campiProposti) as (keyof CampiImportabili)[]).some((campo) => attuale[campo] !== fotografia[campo])
+        if (cambiataDopoLaPreview) {
+          this.deposito.aggiornaEsitoRiga(id, riga.numeroRiga, 'fallita', 'il gestionale è cambiato dopo la preview: ricaricare il listino')
+          continue
+        }
+
         const risultato =
           riga.azione === 'crea'
             ? await this.gestionale.creaArticolo(riga.sku, importazione.fornitore, riga.campiProposti)

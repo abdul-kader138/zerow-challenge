@@ -23,8 +23,11 @@ function normalizzaUm(grezzo: string | undefined): string | null {
 function numeroItaliano(grezzo: string, nomeCampo: string): number {
   const pulito = (grezzo ?? '').trim()
   if (!pulito) throw new Error(`${nomeCampo} mancante`)
+  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(pulito)) {
+    throw new Error(`${nomeCampo} non valido: "${grezzo}"`)
+  }
   const normalizzato = pulito.replace(/\./g, '').replace(',', '.')
-  const valore = Number.parseFloat(normalizzato)
+  const valore = Number(normalizzato)
   if (!Number.isFinite(valore)) throw new Error(`${nomeCampo} non valido: "${grezzo}"`)
   return valore
 }
@@ -45,18 +48,21 @@ export const parserFornitoreB: Parser = (contenuto) => {
       if (!sku) throw new Error('CODICE mancante')
       const descrizione = richiedi(riga.DESCRIZIONE, 'DESCRIZIONE')
 
-      const quantitaConfezione = Number.parseInt((riga['Q.TA CONF.'] ?? '').trim(), 10)
-      if (!Number.isFinite(quantitaConfezione) || quantitaConfezione <= 0) {
+      const quantitaGrezza = (riga['Q.TA CONF.'] ?? '').trim()
+      if (!/^\d+$/.test(quantitaGrezza)) {
         throw new Error(`Q.TA CONF. mancante o non valida: "${riga['Q.TA CONF.']}"`)
       }
+      const quantitaConfezione = Number(quantitaGrezza)
+      if (quantitaConfezione <= 0) throw new Error(`Q.TA CONF. mancante o non valida: "${riga['Q.TA CONF.']}"`)
       const prezzoConfezione = numeroItaliano(riga['PREZZO CONF.'] ?? '', 'PREZZO CONF.')
       const prezzoConfezioneCent = Math.round(prezzoConfezione * 100)
       // Il listino quota il prezzo per confezione: va riportato a prezzo per unità di misura,
       // che è la convenzione usata dal gestionale (vedi openapi.yaml).
       const prezzoUnitarioCent = Math.round(prezzoConfezioneCent / quantitaConfezione)
 
-      const iva = Number.parseInt((riga.IVA ?? '').replace('%', '').trim(), 10)
-      if (!Number.isFinite(iva)) throw new Error(`IVA non valida: "${riga.IVA}"`)
+      const ivaGrezza = (riga.IVA ?? '').trim()
+      if (!/^\d+%?$/.test(ivaGrezza)) throw new Error(`IVA non valida: "${riga.IVA}"`)
+      const iva = Number(ivaGrezza.replace('%', ''))
 
       righe.push({
         tipo: 'valida',

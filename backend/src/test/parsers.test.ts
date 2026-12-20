@@ -99,3 +99,8 @@ test('aliquota iva non ammessa produce un errore di riga', () => {
   assert.ok(righe[0]?.tipo === 'errore')
   assert.match(righe[0].messaggio, /iva/i)
 })
+
+test('numeri con caratteri extra non vengono accettati', () => {
+  const righe = parserFornitoreA('sku,ean,descrizione,prezzo,iva,um,categoria,note\nX,,Vite,6.90abc,22foo,PZ,,\n')
+  assert.ok(righe[0]?.tipo === 'errore')
+})
