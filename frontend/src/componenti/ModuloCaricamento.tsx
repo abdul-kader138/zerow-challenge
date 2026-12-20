@@ -51,7 +51,7 @@ export function ModuloCaricamento({ onImportazionePreparata }: Props) {
   return (
     <form className="scheda modulo-caricamento" onSubmit={handleSubmit}>
       <div className="intestazione-modulo">
-        <div>
+        <div className="titolo-marchio">
           <h2>Nuova importazione</h2>
           <p className="testo-secondario">Il gestionale non viene modificato finché non approvi l'anteprima.</p>
         </div>
@@ -88,7 +88,7 @@ export function ModuloCaricamento({ onImportazionePreparata }: Props) {
         <div className="file-scelto">
           <span className="nome-file">
             <IconaFile size={16} />
-            <span>{file.name}</span>
+            <span title={file.name}>{file.name}</span>
             <span className="testo-secondario">({formattaDimensione(file.size)})</span>
           </span>
           <button type="button" className="pulsante-testo" onClick={() => scegliFile(null)} aria-label="Rimuovi il file scelto">

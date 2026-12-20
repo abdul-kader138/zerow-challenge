@@ -26,7 +26,7 @@ export function Storico({ aggiornamento, onSeleziona }: Props) {
   }, [aggiornamento])
 
   return (
-    <div className="scheda storico">
+    <div className="sezione-manifesto storico">
       <h2>
         <IconaCronologia size={18} />
         Importazioni passate

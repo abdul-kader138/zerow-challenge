@@ -1,7 +1,10 @@
 .app {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 28px 20px 72px;
+  padding: 28px var(--gutter) 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
 }
 
 /* ---------- intestazione ---------- */
@@ -11,13 +14,18 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 26px;
 }
 
 .marchio {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.titolo-marchio {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .simbolo-marchio {
@@ -32,14 +40,14 @@
 }
 
 .intestazione-app h1 {
-  font-size: 1.35rem;
+  font-size: var(--t-lg);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .testo-secondario {
   color: var(--c-testo-attenuato);
-  font-size: 0.89rem;
+  font-size: var(--t-base);
   line-height: 1.5;
 }
 
@@ -66,10 +74,19 @@
 .contenuto-app {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 34px;
 }
 
+/*
+  Una sola "scheda" nel senso di scatola con bordo e ombra: il modulo di
+  caricamento, perché è uno strumento che si aziona. L'anteprima e lo storico
+  sono trattate come sezioni del manifesto stesso (vedi .sezione-manifesto):
+  stesso contenuto, trattamento diverso, non la stessa card ripetuta tre volte.
+*/
 .scheda {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   background: var(--c-superficie);
   border: 1px solid var(--c-bordo);
   border-radius: var(--raggio);
@@ -78,9 +95,27 @@
 }
 
 .scheda > h2 {
-  font-size: 1rem;
+  font-size: var(--t-md);
   font-weight: 700;
-  margin-bottom: 4px;
+}
+
+.sezione-manifesto {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 2px solid var(--c-bordo-forte);
+}
+
+.sezione-manifesto > h2 {
+  font-size: var(--t-md);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---------- pulsanti ---------- */
@@ -91,7 +126,7 @@ button {
   border-radius: var(--raggio-piccolo);
   border: 1px solid transparent;
   font-weight: 600;
-  font-size: 0.87rem;
+  font-size: var(--t-base);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -145,7 +180,6 @@ button:disabled {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
 }
 
 .segmento-fornitore {
@@ -163,7 +197,7 @@ button:disabled {
   background: transparent;
   color: var(--c-testo-attenuato);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
   letter-spacing: 0.02em;
 }
 
@@ -272,13 +306,12 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 14px;
   padding: 9px 14px;
   border: 1px solid var(--c-bordo);
   border-left: 3px solid var(--c-accento);
   border-radius: var(--raggio-piccolo);
   background: var(--c-superficie-alta);
-  font-size: 0.87rem;
+  font-size: var(--t-base);
 }
 
 .file-scelto .nome-file {
@@ -298,7 +331,6 @@ button:disabled {
 .azioni-modulo {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
 }
 
 /* ---------- messaggi ---------- */
@@ -312,7 +344,7 @@ button:disabled {
   border: 1px solid color-mix(in srgb, var(--c-pericolo) 35%, transparent);
   padding: 10px 14px;
   border-radius: var(--raggio-piccolo);
-  font-size: 0.87rem;
+  font-size: var(--t-base);
 }
 
 /* ---------- anteprima ---------- */
@@ -323,20 +355,24 @@ button:disabled {
   align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
 }
 
 .intestazione-anteprima h2 {
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 0.98rem;
+  font-size: var(--t-md);
+}
+
+.titolo-anteprima {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .filo-stato {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
 }
 
 .badge-stato {
@@ -346,7 +382,7 @@ button:disabled {
   padding: 2px 9px;
   border-radius: 3px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -379,7 +415,6 @@ button:disabled {
   border: 1px solid var(--c-bordo);
   border-radius: var(--raggio-piccolo);
   background: var(--c-superficie-alta);
-  margin-bottom: 20px;
   overflow-x: auto;
 }
 
@@ -399,13 +434,13 @@ button:disabled {
 
 .voce-riepilogo .numero {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
   font-weight: 800;
   line-height: 1;
 }
 
 .voce-riepilogo .etichetta-voce {
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   color: var(--c-testo-attenuato);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -419,7 +454,7 @@ button:disabled {
 
 .voce-riepilogo-aggiorna .numero,
 .voce-riepilogo-aggiorna svg {
-  color: var(--c-accento);
+  color: var(--c-modifica);
 }
 
 .voce-riepilogo-neutra .numero,
@@ -448,7 +483,7 @@ button:disabled {
 .tabella-righe {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: var(--t-base);
 }
 
 .tabella-righe th {
@@ -460,7 +495,7 @@ button:disabled {
   padding: 9px 12px;
   color: var(--c-testo-attenuato);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--t-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
@@ -483,7 +518,7 @@ button:disabled {
 .cella-riga-numero {
   font-family: var(--font-mono);
   color: var(--c-testo-attenuato);
-  font-size: 0.8rem;
+  font-size: var(--t-sm);
 }
 
 .riga-azione-errore,
@@ -510,7 +545,7 @@ button:disabled {
   padding: 2px 8px;
   border-radius: 3px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--t-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -523,8 +558,8 @@ button:disabled {
 }
 
 .etichetta-aggiorna {
-  background: var(--c-accento-tenue);
-  color: var(--c-accento);
+  background: var(--c-modifica-bg);
+  color: var(--c-modifica);
 }
 
 .etichetta-nessuna_modifica {
@@ -550,7 +585,7 @@ button:disabled {
   flex-direction: column;
   gap: 3px;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--t-base);
 }
 
 .lista-differenze li {
@@ -563,7 +598,7 @@ button:disabled {
 .lista-differenze .nome-campo {
   font-weight: 600;
   color: var(--c-testo-attenuato);
-  font-size: 0.74rem;
+  font-size: var(--t-xs);
   text-transform: uppercase;
   letter-spacing: 0.02em;
   font-family: var(--font-testo);
@@ -577,12 +612,12 @@ button:disabled {
 
 .lista-differenze .valore-dopo {
   font-weight: 600;
-  color: var(--c-accento);
+  color: var(--c-modifica);
 }
 
 .testo-errore {
   color: var(--c-pericolo);
-  font-size: 0.86rem;
+  font-size: var(--t-base);
 }
 
 .esito-cella {
@@ -591,18 +626,12 @@ button:disabled {
   gap: 6px;
   color: var(--c-testo-attenuato);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--t-sm);
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
 
 /* ---------- storico ---------- */
-
-.storico > h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 
 .stato-vuoto {
   display: flex;
@@ -622,8 +651,13 @@ button:disabled {
 /* ---------- responsive ---------- */
 
 @media (max-width: 640px) {
+  :root {
+    --gutter: 16px;
+  }
+
   .app {
-    padding: 20px 14px 56px;
+    padding-top: 20px;
+    padding-bottom: 56px;
   }
 
   .riepilogo {

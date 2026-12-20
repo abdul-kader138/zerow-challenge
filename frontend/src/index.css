@@ -5,8 +5,11 @@
   da allineare (monospazio, tabular-nums), non come prosa. Grigi freddi da
   carta da disegno, non il crema caldo da landing page; un solo accento --
   un blu acciaio da tiraline, non l'indaco/viola o il verde acido di default --
-  riservato a brand e interazione: gli stati (nuovo/avviso/errore) usano colori
-  semantici del tutto separati, mai l'accento.
+  riservato a brand e interazione: gli stati (nuovo/modifica/avviso/errore)
+  usano colori semantici del tutto separati, mai l'accento. Il modulo di
+  caricamento è l'unico "strumento" in forma di scheda; l'anteprima e lo
+  storico sono trattati come pagine del manifesto stesso, non altre schede
+  identiche impilate.
 */
 :root {
   --c-bg: #eef1f4;
@@ -23,8 +26,11 @@
   --c-accento-tenue: #e2ecf1;
   --c-accento-testo: #fbfdfe;
 
+  /* colori semantici: separati dall'accento, una tinta ciascuno */
   --c-successo: #15703f;
   --c-successo-bg: #dcf0e2;
+  --c-modifica: #5b4b96;
+  --c-modifica-bg: #e7e3f3;
   --c-avviso: #8a5a07;
   --c-avviso-bg: #f6e8c8;
   --c-pericolo: #9e2020;
@@ -36,13 +42,55 @@
   --font-testo: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
+  /* scala tipografica: usare solo questi passi, mai una misura ad hoc */
+  --t-xs: 0.72rem;
+  --t-sm: 0.8rem;
+  --t-base: 0.89rem;
+  --t-md: 1rem;
+  --t-lg: 1.35rem;
+  --t-xl: 1.7rem;
+
   --raggio: 10px;
   --raggio-piccolo: 6px;
   --ombra: 0 1px 2px rgba(17, 21, 26, 0.05), 0 10px 28px -20px rgba(17, 21, 26, 0.35);
+  --gutter: 20px;
 
   color-scheme: light;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='chiaro']) {
+    --c-bg: #10141a;
+    --c-superficie: #171c23;
+    --c-superficie-alta: #1c222a;
+    --c-bordo: #2b333c;
+    --c-bordo-forte: #3c4650;
+    --c-testo: #edf1f4;
+    --c-testo-attenuato: #93a1ad;
+    --c-griglia: rgba(255, 255, 255, 0.035);
+
+    --c-accento: #7cb9dd;
+    --c-accento-scuro: #9dcbe8;
+    --c-accento-tenue: #1c2e38;
+    --c-accento-testo: #0c1a22;
+
+    --c-successo: #68d99c;
+    --c-successo-bg: #163726;
+    --c-modifica: #b6a8e8;
+    --c-modifica-bg: #2a2440;
+    --c-avviso: #e8bc5f;
+    --c-avviso-bg: #3a2c10;
+    --c-pericolo: #ee9999;
+    --c-pericolo-bg: #3c1d1d;
+    --c-neutro-bg: #242b32;
+    --c-neutro-testo: #b7c1ca;
+
+    color-scheme: dark;
+  }
+}
+
+/* ripetuto esplicitamente (non solo via media query) perché il selettore del
+   toggle manuale deve vincere sempre, anche quando il sistema non è in dark */
 :root[data-tema='scuro'] {
   --c-bg: #10141a;
   --c-superficie: #171c23;
@@ -60,6 +108,8 @@
 
   --c-successo: #68d99c;
   --c-successo-bg: #163726;
+  --c-modifica: #b6a8e8;
+  --c-modifica-bg: #2a2440;
   --c-avviso: #e8bc5f;
   --c-avviso-bg: #3a2c10;
   --c-pericolo: #ee9999;
@@ -86,8 +136,16 @@ body {
   background-size: 28px 28px;
   color: var(--c-testo);
   font-family: var(--font-testo);
+  font-size: var(--t-base);
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
 
 h1,
@@ -95,7 +153,6 @@ h2,
 h3 {
   font-family: var(--font-display);
   text-wrap: balance;
-  margin: 0;
 }
 
 table,

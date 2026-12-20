@@ -38,7 +38,7 @@ export default function App() {
           <div className="simbolo-marchio">
             <IconaManifesto size={22} />
           </div>
-          <div>
+          <div className="titolo-marchio">
             <h1>Importazione listini fornitori</h1>
             <p className="testo-secondario">Carica un listino, controlla cosa cambierebbe nel gestionale e approva solo quando sei pronto.</p>
           </div>

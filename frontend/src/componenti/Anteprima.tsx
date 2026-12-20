@@ -119,9 +119,9 @@ export function Anteprima({ importazione, onAggiornata }: Props) {
   }
 
   return (
-    <div className="scheda anteprima">
+    <div className="sezione-manifesto anteprima">
       <div className="intestazione-anteprima">
-        <div>
+        <div className="titolo-anteprima">
           <h2>{importazione.nomeFile}</h2>
           <p className="testo-secondario filo-stato">
             Fornitore {importazione.fornitore}
