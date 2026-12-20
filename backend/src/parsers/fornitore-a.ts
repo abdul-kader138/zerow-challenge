@@ -25,17 +25,25 @@ export const parserFornitoreA: Parser = (contenuto) => {
       if (!/^\d+$/.test(ivaGrezza)) throw new Error(`iva non valida: "${riga.iva}"`)
       const iva = Number(ivaGrezza)
 
+      // Una cella vuota in una colonna opzionale non significa "cancella il valore nel
+      // gestionale": significa che il fornitore non sta dichiarando nulla per quel campo in
+      // questa riga, quindi il campo va omesso dal diff, non impostato a null (stesso principio
+      // già applicato alla colonna categoria assente nel formato del fornitore B).
+      const eanValore = normalizzaEan(riga.ean)
+      const umValore = (riga.um ?? '').trim().toUpperCase() || null
+      const categoriaValore = (riga.categoria ?? '').trim() || null
+
       righe.push({
         tipo: 'valida',
         numeroRiga,
         sku,
         campi: campi({
-          ean: normalizzaEan(riga.ean),
           descrizione,
           prezzo_cent: arrotondaCentesimi(prezzo),
           aliquota_iva: normalizzaIva(iva),
-          um: (riga.um ?? '').trim().toUpperCase() || null,
-          categoria: (riga.categoria ?? '').trim() || null,
+          ...(eanValore !== null ? { ean: eanValore } : {}),
+          ...(umValore !== null ? { um: umValore } : {}),
+          ...(categoriaValore !== null ? { categoria: categoriaValore } : {}),
         }),
       })
     } catch (errore) {

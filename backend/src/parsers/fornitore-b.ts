@@ -64,16 +64,22 @@ export const parserFornitoreB: Parser = (contenuto) => {
       if (!/^\d+%?$/.test(ivaGrezza)) throw new Error(`IVA non valida: "${riga.IVA}"`)
       const iva = Number(ivaGrezza.replace('%', ''))
 
+      // Cella vuota in EAN/UM = il fornitore non dichiara nulla per quel campo in questa riga,
+      // non "cancella il valore esistente": va omesso dal diff, non impostato a null (stesso
+      // motivo per cui categoria è già del tutto assente, non avendo il formato B quella colonna).
+      const eanValore = normalizzaEan(riga.EAN)
+      const umValore = normalizzaUm(riga.UM)
+
       righe.push({
         tipo: 'valida',
         numeroRiga,
         sku,
         campi: campi({
-          ean: normalizzaEan(riga.EAN),
           descrizione,
           prezzo_cent: prezzoUnitarioCent,
           aliquota_iva: normalizzaIva(iva),
-          um: normalizzaUm(riga.UM),
+          ...(eanValore !== null ? { ean: eanValore } : {}),
+          ...(umValore !== null ? { um: umValore } : {}),
           // categoria omessa volutamente: il formato B non ha questa colonna, quindi non va
           // toccata nel gestionale (vedi calcolaDifferenze in servizio.ts).
         }),

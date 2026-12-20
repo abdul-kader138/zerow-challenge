@@ -43,11 +43,23 @@ test('fornitore B: numeri in formato italiano con migliaia sono parsati corretta
   assert.equal(ut1004.campi.prezzo_cent, 122000)
 })
 
-test('fornitore B: ean assente diventa null, non un errore', () => {
+test('fornitore B: ean non dichiarato in una riga viene omesso dal diff (non azzerato), non è un errore', () => {
   const righe = parserFornitoreB(CSV_B)
   const ut1002 = righe.find((r) => r.sku === 'UT-1002')
   assert.ok(ut1002?.tipo === 'valida')
-  assert.equal(ut1002.campi.ean, null)
+  assert.ok(!('ean' in ut1002.campi), 'una cella EAN vuota non deve azzerare un EAN già presente nel gestionale')
+})
+
+test('fornitore A: una cella vuota in una colonna opzionale (ean/um/categoria) viene omessa, non azzerata', () => {
+  const csvConCellaVuota = 'sku,ean,descrizione,prezzo,iva,um,categoria,note\nXX-0001,,Articolo di prova,1.00,22,,,\n'
+  const righe = parserFornitoreA(csvConCellaVuota)
+  assert.equal(righe.length, 1)
+  const riga = righe[0]
+  assert.ok(riga?.tipo === 'valida')
+  assert.ok(!('ean' in riga.campi))
+  assert.ok(!('um' in riga.campi))
+  assert.ok(!('categoria' in riga.campi))
+  assert.equal(riga.campi.descrizione, 'Articolo di prova')
 })
 
 test('fornitore B: unità di misura vengono normalizzate (pezzi/NR -> PZ)', () => {

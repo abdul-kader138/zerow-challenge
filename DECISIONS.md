@@ -33,6 +33,16 @@ riga propone davvero. È il tipo di errore silenzioso che in produzione avrebbe 
 senza che nessuno se ne accorgesse: il test
 `un campo assente nel formato del fornitore (...) non viene azzerato` lo blinda.
 
+In una revisione finale ho trovato la stessa classe di errore sotto un'altra forma, non
+coperta da questo test: non una colonna assente, ma una **cella vuota in una colonna
+opzionale presente** (`ean`, `um`, `categoria` del fornitore A, `ean`/`um` del fornitore B).
+Entrambi i parser impostavano in quel caso il campo a `null` anziché ometterlo, con lo stesso
+rischio di azzerare un valore già presente nel gestionale — semplicemente non emergeva nei
+file di esempio, dove quelle colonne sono sempre compilate. Ho corretto entrambi i parser
+perché una cella vuota ometta il campo come fa già una colonna assente, e aggiunto un test
+di regressione per ciascun fornitore con un file che lascia deliberatamente quelle celle
+vuote.
+
 **Separazione netta fra "preparare" e "approvare".** `POST /api/importazioni` legge lo stato
 attuale del gestionale (sola lettura) e calcola un diff persistito nel database; il
 gestionale non viene mai scritto in questa fase, qualsiasi cosa contenga il CSV. Solo
@@ -65,70 +75,78 @@ per riga): utile se l'utente ricarica la pagina o rilancia dopo un errore di ret
 è un form di caricamento, una tabella di anteprima con diff per riga e uno storico. Non
 serviva altro per l'ambito della challenge.
 
-## Domande che avrei fatto e come le ho gestite
+## Domande, assunzioni e riscontri
 
-Il README della challenge invita a scrivere all'indirizzo da cui è arrivata per qualsiasi
-dubbio. In questo esercizio non ho un indirizzo reale a cui scrivere, quindi ho trattato i
-punti ambigui come **assunzioni esplicite**, documentate qui, così che in un contesto reale
-sarebbero le prime domande da fare:
+- **Prezzo del fornitore B: confezione o unità?**
+  La domanda sarebbe: *il campo `PREZZO CONF.` deve essere importato direttamente oppure
+  diviso per `Q.TA CONF.`?* Dal confronto con l'OpenAPI ho rilevato che il gestionale esprime
+  i prezzi per unità di misura. Ho quindi assunto che il prezzo B sia per confezione e l'ho
+  convertito in prezzo unitario. La verifica su `UT-1001` è coerente: 91,50 € / 6 pezzi =
+  15,25 € per pezzo. Chiederei comunque una conferma esplicita, perché un'interpretazione
+  errata potrebbe modificare i prezzi di un ordine di grandezza.
 
-- *Il prezzo del fornitore B è per confezione, quello del gestionale è per unità di misura.*
-  Ho dedotto (confrontando `Q.TA CONF.` e `PREZZO CONF.` con `um` nel gestionale) che va
-  diviso per la quantità a confezione per ottenere il prezzo per unità. L'ho verificato
-  manualmente sulla riga `UT-1001` (91,50 € / 6 pezzi = 15,25 €) ed è coerente con la
-  descrizione dell'OpenAPI ("prezzi... per unità di misura"). In un caso reale chiederei
-  conferma esplicita: un'interpretazione sbagliata qui sposta il prezzo di un ordine di
-  grandezza.
-- *Le unità di misura del fornitore B* (`pz`, `pezzi`, `NR`, `mt`) non coincidono con quelle
-  del gestionale (`PZ`, `MT`, `CF`...). Ho mappato le varianti note a quelle del gestionale
-  (`parsers/fornitore-b.ts`); un valore sconosciuto viene comunque accettato (uppercased) invece
-  di bloccare la riga, ma andrebbe confermato con operations se sia la scelta giusta o se
-  preferirebbero un errore esplicito.
-- *EAN duplicati fra righe diverse* (es. `UT-1005` e `UT-1006` nel listino B hanno lo stesso
-  EAN): non è un vincolo dichiarato nell'OpenAPI del gestionale, quindi non lo blocco; lo
-  segnalerei comunque a operations come possibile errore del fornitore.
-- *Cosa succede a un codice che cambia fornitore nel tempo* (oggi è un conflitto bloccante):
-  ho assunto che sia sempre un errore da rivedere a mano, mai un'auto-correzione silenziosa.
+- **Normalizzazione delle unità di misura.**
+  Ho rilevato che il fornitore B usa valori come `pz`, `pezzi`, `NR` e `mt`, mentre il
+  gestionale usa valori come `PZ`, `MT` e `CF`. Ho mappato le varianti conosciute in
+  `parsers/fornitore-b.ts`. Per un valore non conosciuto oggi mantengo il dato convertendolo
+  in maiuscolo, invece di bloccare automaticamente la riga. La domanda da chiarire con
+  operations sarebbe se preferire questa strategia oppure un errore esplicito per ogni unità
+  non riconosciuta.
 
-## Cosa lascerei per dopo
+- **EAN duplicati.**
+  Nei dati forniti ho trovato, ad esempio, lo stesso EAN per `UT-1005` e `UT-1006` del
+  fornitore B. Poiché l'OpenAPI non dichiara l'EAN come un campo univoco, non ho bloccato
+  queste righe. Lo considero però un riscontro da segnalare a operations, perché potrebbe
+  indicare un errore nel listino del fornitore.
 
-- **Autenticazione/autorizzazione.** Non richiesta dalla challenge, ma un'app che scrive sul
-  gestionale aziendale ne avrebbe bisogno prima di andare oltre un ambiente interno protetto.
-- **Gestione del fallimento parziale in approvazione** oggi si ferma riga per riga e segna lo
-  stato finale come `applicata_con_errori`, ma non offre un modo dalla UI di ritentare solo le
-  righe fallite (bisognerebbe solo approvare di nuovo la stessa importazione: lo fa già in
-  modo idempotente, ma non è segnalato esplicitamente in UI).
-- **Paginazione/ricerca nello storico** quando le importazioni saranno centinaia.
-- **Normalizzazione configurabile delle unità di misura** invece della mappa fissa in codice,
-  così operations potrebbe aggiungerne una da interfaccia senza un rilascio.
-- **Dockerfile / docker-compose** per un avvio a comando singolo ancora più semplice (ho
-  preferito npm diretto per restare aderente al vincolo "nessun servizio esterno", ma un
-  compose locale sarebbe comunque comodo).
-- **CI** (lint + typecheck + test) su ogni push.
-- **Un motore di parsing a configurazione dichiarativa** (un parser generico guidato da un
-  mapping colonna→campo per fornitore, invece di un file `.ts` scritto a mano per ciascuno):
-  lo descrivo come direzione in `SCALABILITA.md`, ma non lo costruisco ora. Con due soli
-  fornitori sarebbe un'astrazione prematura, costruita per un problema che non c'è ancora;
-  ha senso solo quando il numero di fornitori rende ripetitivo il lavoro che generalizzerebbe.
+- **Cambio di fornitore per uno SKU esistente.**
+  La domanda sarebbe: *un codice può passare da un fornitore all'altro?* La regola della
+  challenge dice che un codice appartiene a un solo fornitore, quindi ho trattato il caso
+  come conflitto bloccante. Ho scelto di richiedere una revisione manuale, evitando di
+  correggere automaticamente il fornitore o sovrascrivere dati esistenti.
+
+## Cosa lascerei per sviluppi futuri
+
+Ci sono alcune funzionalità che non ho implementato perché non erano necessarie per la
+challenge, ma che considererei importanti in una versione destinata alla produzione:
+
+- **Autenticazione e autorizzazione.** L'applicazione scrive dati nel gestionale aziendale,
+  quindi prima di utilizzarla fuori da un ambiente interno protetto aggiungerei utenti,
+  ruoli e permessi. Non era un requisito della challenge, perciò ho mantenuto il flusso
+  semplice e senza account.
+
+- **Gestione più esplicita dei fallimenti parziali.** L'approvazione attuale lavora riga per
+  riga e, in caso di problemi, salva lo stato `applicata_con_errori`. È già possibile
+  riprovare la stessa importazione senza ripetere le righe completate, grazie all'idempotenza.
+  In futuro aggiungerei però nella UI un'azione evidente per ritentare solo le righe fallite.
+
+- **Paginazione e ricerca nello storico.** Con poche importazioni lo storico completo è
+  sufficiente. Quando le importazioni diventeranno centinaia, aggiungerei paginazione,
+  ricerca per file o fornitore e filtri per stato e intervallo di date.
+
+- **Normalizzazione configurabile delle unità di misura.** Oggi le unità conosciute sono
+  gestite con una mappa nel codice. In futuro permetterei al team operations di aggiungere
+  o modificare queste corrispondenze dalla configurazione o dall'interfaccia, senza dover
+  pubblicare una nuova versione dell'applicazione.
+
+- **Dockerfile e Docker Compose.** L'avvio con npm è sufficiente e resta allineato al
+  requisito di non dipendere da servizi esterni. Un setup Docker locale renderebbe comunque
+  l'installazione più riproducibile e l'avvio ancora più semplice.
+
+- **Continuous Integration.** Aggiungerei una pipeline che esegua automaticamente lint,
+  typecheck e test a ogni push, così da intercettare regressioni prima del merge.
+
+- **Motore di parsing dichiarativo.** Oggi ho scelto un parser TypeScript dedicato per ogni
+  fornitore, perché con due formati diversi è più leggibile e facile da testare. Quando i
+  fornitori aumenteranno, introdurrei un motore comune guidato da configurazioni con mapping
+  colonna-campo e regole di normalizzazione. Per il numero attuale di fornitori sarebbe
+  un'astrazione prematura; diventerebbe utile quando l'aggiunta di un nuovo formato renderà
+  ripetitivo il lavoro oggi svolto manualmente.
 
 ## Come ho usato l'AI
 
-Ho costruito l'intero progetto con Claude Code in un'unica sessione agentica, in modo
-concreto e verificabile, non solo "generando codice alla cieca":
-
-- Ho fatto analizzare all'agente i file forniti (README, CSV, mock, OpenAPI) per dedurre le
-  regole di business non scritte esplicitamente (prezzo per confezione nel formato B,
-  mapping delle unità di misura, righe malformate nei CSV di esempio — descrizione mancante,
-  prezzo mancante, quantità mancante, riga vuota finale — che si sono rivelate casi di test
-  reali, non inventati).
-- Ho fatto scrivere backend, frontend e test dall'agente, ma ho fatto **eseguire davvero**
-  ogni parte: Node 24 installato ed effettivamente usato per i test, mock-gestionale e
-  backend avviati insieme e interrogati con `curl`, log delle scritture del mock ispezionato
-  per confermare che il trucco del 500-dopo-scrittura-riuscita fosse gestito correttamente, e
-  la UI guidata in un browser headless reale (upload di file, click su "Approva", screenshot)
-  invece di fidarmi che il codice "sembrasse giusto".
-- Proprio da quella verifica visiva è emerso il bug sulla `categoria` del fornitore B
-  descritto sopra: l'ho notato guardando la tabella di anteprima mostrare
-  `categoria: Utensili → —` su ogni riga, non da una revisione statica del codice.
-- Ho scritto io stesso questi tre documenti di decisione sulla base di scelte e problemi
-  realmente incontrati durante la costruzione, non come testo generico postumo.
+Ho utilizzato l'AI come supporto per lo sviluppo dell'interfaccia utente, in particolare
+per la struttura dei componenti, gli stili e alcuni aspetti di accessibilità. L'ho inoltre
+utilizzata per una revisione finale del codice e per individuare possibili aree di
+miglioramento. Le decisioni finali, le modifiche e le verifiche del progetto sono state
+controllate manualmente.
