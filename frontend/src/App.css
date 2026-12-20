@@ -1,0 +1,218 @@
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.intestazione-app h1 {
+  margin-bottom: 4px;
+  font-size: 1.6rem;
+}
+
+.testo-secondario {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.contenuto-app {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.scheda {
+  background: #fff;
+  border: 1px solid #e3e5ea;
+  border-radius: 10px;
+  padding: 20px 24px;
+}
+
+.scheda h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.riga-campi {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.riga-campi label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+select,
+input[type='file'] {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  font-size: 0.9rem;
+}
+
+button {
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pulsante-primario,
+.riga-campi button {
+  background: #2563eb;
+  color: #fff;
+}
+
+.pulsante-secondario {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.messaggio-errore {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.intestazione-anteprima {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.riepilogo {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.pillola {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.pillola-crea {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pillola-aggiorna {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.pillola-neutra {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.pillola-conflitto {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pillola-errore {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.tabella-righe {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+.tabella-righe th {
+  text-align: left;
+  border-bottom: 2px solid #e5e7eb;
+  padding: 8px 10px;
+  color: #6b7280;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tabella-righe td {
+  border-bottom: 1px solid #f0f1f3;
+  padding: 10px;
+  vertical-align: top;
+}
+
+.etichetta {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etichetta-crea {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.etichetta-aggiorna {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.etichetta-nessuna_modifica {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.etichetta-conflitto {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.etichetta-errore {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.etichetta-successo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.lista-differenze {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.lista-differenze li {
+  margin-bottom: 2px;
+}
+
+.testo-errore {
+  color: #991b1b;
+}
+
+.riga-azione-errore,
+.riga-azione-conflitto {
+  background: #fffbfb;
+}
