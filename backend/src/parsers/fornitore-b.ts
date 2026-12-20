@@ -1,0 +1,80 @@
+import { parse } from 'csv-parse/sync'
+import type { Parser, RigaNormalizzata } from '../tipi.ts'
+import { campi, normalizzaEan, normalizzaIva, richiedi, rimuoviBom } from './comune.ts'
+
+// Formato fornitore B: intestazione in maiuscolo, separatore punto e virgola,
+// prezzo per confezione (non per unità di misura) e decimali in formato italiano.
+// CODICE;DESCRIZIONE;EAN;UM;Q.TA CONF.;PREZZO CONF.;IVA
+const MAPPA_UM: Record<string, string> = {
+  PZ: 'PZ',
+  PEZZI: 'PZ',
+  NR: 'PZ', // "numero": confezionamento a singolo pezzo, trattato come PZ
+  MT: 'MT',
+  CF: 'CF',
+}
+
+function normalizzaUm(grezzo: string | undefined): string | null {
+  const valore = (grezzo ?? '').trim().toUpperCase()
+  if (!valore) return null
+  return MAPPA_UM[valore] ?? valore
+}
+
+/** "1.220,00" -> 1220.00, "91,50" -> 91.50 */
+function numeroItaliano(grezzo: string, nomeCampo: string): number {
+  const pulito = (grezzo ?? '').trim()
+  if (!pulito) throw new Error(`${nomeCampo} mancante`)
+  const normalizzato = pulito.replace(/\./g, '').replace(',', '.')
+  const valore = Number.parseFloat(normalizzato)
+  if (!Number.isFinite(valore)) throw new Error(`${nomeCampo} non valido: "${grezzo}"`)
+  return valore
+}
+
+export const parserFornitoreB: Parser = (contenuto) => {
+  const record: Record<string, string>[] = parse(rimuoviBom(contenuto), {
+    columns: true,
+    skip_empty_lines: true,
+    trim: true,
+    delimiter: ';',
+  })
+
+  const righe: RigaNormalizzata[] = []
+  record.forEach((riga, indice) => {
+    const numeroRiga = indice + 2
+    const sku = (riga.CODICE ?? '').trim() || null
+    try {
+      if (!sku) throw new Error('CODICE mancante')
+      const descrizione = richiedi(riga.DESCRIZIONE, 'DESCRIZIONE')
+
+      const quantitaConfezione = Number.parseInt((riga['Q.TA CONF.'] ?? '').trim(), 10)
+      if (!Number.isFinite(quantitaConfezione) || quantitaConfezione <= 0) {
+        throw new Error(`Q.TA CONF. mancante o non valida: "${riga['Q.TA CONF.']}"`)
+      }
+      const prezzoConfezione = numeroItaliano(riga['PREZZO CONF.'] ?? '', 'PREZZO CONF.')
+      const prezzoConfezioneCent = Math.round(prezzoConfezione * 100)
+      // Il listino quota il prezzo per confezione: va riportato a prezzo per unità di misura,
+      // che è la convenzione usata dal gestionale (vedi openapi.yaml).
+      const prezzoUnitarioCent = Math.round(prezzoConfezioneCent / quantitaConfezione)
+
+      const iva = Number.parseInt((riga.IVA ?? '').replace('%', '').trim(), 10)
+      if (!Number.isFinite(iva)) throw new Error(`IVA non valida: "${riga.IVA}"`)
+
+      righe.push({
+        tipo: 'valida',
+        numeroRiga,
+        sku,
+        campi: campi({
+          ean: normalizzaEan(riga.EAN),
+          descrizione,
+          prezzo_cent: prezzoUnitarioCent,
+          aliquota_iva: normalizzaIva(iva),
+          um: normalizzaUm(riga.UM),
+          // categoria omessa volutamente: il formato B non ha questa colonna, quindi non va
+          // toccata nel gestionale (vedi calcolaDifferenze in servizio.ts).
+        }),
+      })
+    } catch (errore) {
+      righe.push({ tipo: 'errore', numeroRiga, sku, messaggio: (errore as Error).message })
+    }
+  })
+  return righe
+}
