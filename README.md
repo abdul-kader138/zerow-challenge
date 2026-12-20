@@ -4,6 +4,40 @@ Applicazione per importare nel gestionale i listini CSV inviati dai fornitori: s
 file, si controlla in anteprima cosa cambierebbe (senza toccare nulla) e si applica solo dopo
 averlo approvato. Lo storico delle importazioni resta consultabile.
 
+## Copertura dei requisiti della challenge
+
+L'applicazione consegnata comprende tutti i componenti richiesti:
+
+- backend TypeScript su Node.js 24;
+- frontend web TypeScript con React e Vite;
+- database SQLite locale, senza account o servizi a pagamento;
+- parser dedicati per i formati CSV dei fornitori A e B;
+- anteprima delle modifiche prima di qualsiasi scrittura;
+- storico persistente delle importazioni e dei relativi esiti;
+- test automatici per parser, diff, approvazione, retry e gestione degli errori;
+- documentazione delle decisioni in [`DECISIONS.md`](./DECISIONS.md);
+- strategia di evoluzione a più fornitori in [`SCALABILITA.md`](./SCALABILITA.md).
+
+Gli endpoint obbligatori sono implementati esattamente nei percorsi richiesti:
+
+| Metodo | Endpoint | Comportamento |
+|---|---|---|
+| `POST` | `/api/importazioni` | Riceve `file` e `fornitore` tramite `multipart/form-data`, prepara l'importazione senza modificare il gestionale e restituisce un JSON con `id`. |
+| `POST` | `/api/importazioni/:id/approva` | Applica al gestionale le righe valide dell'importazione indicata. |
+
+Il backend supporta inoltre le variabili d'ambiente richieste:
+
+```text
+PORT              porta HTTP del backend
+GESTIONALE_URL    URL del gestionale esterno
+```
+
+Durante la preparazione l'applicazione legge il gestionale ma non esegue scritture. Le
+scritture avvengono solo dopo l'approvazione. Errori di parsing, SKU duplicati e conflitti
+tra fornitori vengono esclusi dall'applicazione automatica. Le approvazioni sono idempotenti
+e la preview viene ricontrollata prima della scrittura per evitare di sovrascrivere dati
+cambiati nel frattempo.
+
 ## Indice
 
 - [Struttura del repository](#struttura-del-repository)
